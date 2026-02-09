@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Will You Be My Valentine?</title>
+  <link rel="stylesheet" href="styleee.css">
+  <style>
+    body {
+      overflow: hidden; /* Remove scrollbars from the page */
+    }
+
+    .heart {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: rgb(255, 0, 212);
+      clip-path: polygon(50% 15%, 80% 0%, 100% 20%, 100% 50%, 50% 100%, 0% 50%, 0% 20%, 20% 0%);
+      animation: floatHearts 5s infinite;
+      transform: rotate(0deg);
+    }
+
+    @keyframes floatHearts {
+      0% {
+        transform: translateY(100vh) scale(0.5) rotate(1800deg);
+        opacity: 0;
+      }
+      50% {
+        opacity: 1; 
+      }
+      100% {
+        transform: translateY(-40vh) scale(1) rotate(0deg);
+        opacity: 0;
+      }
+    }
+
+    #message.success {
+      font-size: 10rem; /* Keep the large size */
+      font-weight: bold;
+      color: #ff69b4;
+      position: absolute;
+      top: 50%; /* Center vertically */
+      left: 50%; /* Center horizontally */
+      transform: translate(-50%, -50%);
+      z-index: 1000; /* Ensure it goes above everything */
+      text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5); /* Add shadow to make it pop out */
+      animation: heartbeat 2.4s ease-in-out infinite; /* Add smooth beating animation */
+      white-space: nowrap; /* Ensure text stays on one line */
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      20% { transform: translate(-50%, -50%) scale(1.04); }
+      40% { transform: translate(-50%, -50%) scale(1); }
+      60% { transform: translate(-50%, -50%) scale(1.04); }
+      80% { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    #question {
+    position: absolute;
+    top: 15%; /* Adjusted to re-center the question */
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(2rem, 6vmin, 3.25rem);
+    font-weight: 700;
+    text-align: center;
+    margin: 0;
+    color: var(--text);
+    line-height: 1.3;
+    animation: heartbeat 2.4s ease-in-out infinite;
+  }
+  </style>
+</head>
+<body>
+  <div id="proceed-wrap">
+    <p id="question">Will You Be My Valentine?</p>
+    <div id="answer-row">
+      <div class="answer-cell" data-index="0"></div>
+      <div class="answer-cell" data-index="1"></div>
+      <div class="answer-cell" data-index="2"></div>
+    </div>
+    <div id="message"></div>
+    <p class="keyboard-subtext">It's already clearly stated kung ano it-type mo, please follow accordingly.</p>
+    <div id="keyboard">
+      <div class="keyboard-row">
+        <button type="button" class="key key-disabled" data-key="Q" disabled>Q</button>
+        <button type="button" class="key key-disabled" data-key="W" disabled>W</button>
+        <button type="button" class="key key-yes" data-key="E">E</button>
+        <button type="button" class="key key-disabled" data-key="R" disabled>R</button>
+        <button type="button" class="key key-disabled" data-key="T" disabled>T</button>
+        <button type="button" class="key key-yes" data-key="Y">Y</button>
+        <button type="button" class="key key-disabled" data-key="U" disabled>U</button>
+        <button type="button" class="key key-disabled" data-key="I" disabled>I</button>
+        <button type="button" class="key key-no key-disabled" data-key="O" disabled>O</button>
+        <button type="button" class="key key-disabled" data-key="P" disabled>P</button>
+      </div>
+      <div class="keyboard-row">
+        <button type="button" class="key key-disabled" data-key="A" disabled>A</button>
+        <button type="button" class="key key-yes" data-key="S">S</button>
+        <button type="button" class="key key-disabled" data-key="D" disabled>D</button>
+        <button type="button" class="key key-disabled" data-key="F" disabled>F</button>
+        <button type="button" class="key key-disabled" data-key="G" disabled>G</button>
+        <button type="button" class="key key-disabled" data-key="H" disabled>H</button>
+        <button type="button" class="key key-disabled" data-key="J" disabled>J</button>
+        <button type="button" class="key key-disabled" data-key="K" disabled>K</button>
+        <button type="button" class="key key-disabled" data-key="L" disabled>L</button>
+      </div>
+      <div class="keyboard-row">
+        <button type="button" class="key key-wide" data-key="Delete">⌫</button>
+        <button type="button" class="key key-disabled" data-key="Z" disabled>Z</button>
+        <button type="button" class="key key-disabled" data-key="X" disabled>X</button>
+        <button type="button" class="key key-disabled" data-key="C" disabled>C</button>
+        <button type="button" class="key key-disabled" data-key="V" disabled>V</button>
+        <button type="button" class="key key-disabled" data-key="B" disabled>B</button>
+        <button type="button" class="key key-no key-disabled" data-key="N" disabled>N</button>
+        <button type="button" class="key key-disabled" data-key="M" disabled>M</button>
+        <button type="button" class="key key-wide" data-key="Enter">Enter</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ANSWER = 'YES';
+    const cells = document.querySelectorAll('.answer-cell');
+    const messageEl = document.getElementById('message');
+    let col = 0;
+    let done = false;
+
+    function getAnswer() {
+      return Array.from(cells).map(c => c.dataset.char || '').join('');
+    }
+
+    function clearAnswer() {
+      col = 0;
+      cells.forEach(c => {
+        c.textContent = '';
+        delete c.dataset.char;
+        c.classList.remove('filled');
+      });
+      messageEl.textContent = '';
+    }
+
+    function handleKey(key) {
+      if (done) return;
+      if (key === 'Enter') {
+        const word = getAnswer();
+        if (word.length !== 3) return;
+        if (word === ANSWER) {
+          done = true;
+          window.location.href = 'success.html'; // Redirect to the success page
+        } else {
+          messageEl.textContent = 'Try again.';
+          messageEl.classList.remove('success');
+          clearAnswer();
+        }
+        return;
+      }
+      if (key === 'Delete') {
+        if (col > 0) {
+          col--;
+          const c = cells[col];
+          c.textContent = '';
+          delete c.dataset.char;
+          c.classList.remove('filled');
+        }
+        return;
+      }
+      if ((key === 'Y' || key === 'E' || key === 'S') && col < 3) {
+        cells[col].textContent = key;
+        cells[col].dataset.char = key;
+        cells[col].classList.add('filled', 'pop');
+        setTimeout(() => cells[col].classList.remove('pop'), 150);
+        col++;
+      }
+    }
+
+    document.getElementById('keyboard').addEventListener('click', (e) => {
+      const btn = e.target.closest('.key');
+      if (!btn || btn.classList.contains('key-disabled')) return;
+      const key = btn.dataset.key;
+      if (key) handleKey(key);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === 'Backspace' || (e.key.length === 1 && /[A-Za-z]/.test(e.key)))
+        e.preventDefault();
+    });
+
+    function addFloatingHearts() {
+      const body = document.body;
+      for (let i = 0; i < 20; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = Math.random() * 2 + 3 + 's';
+        body.appendChild(heart);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      addFloatingHearts();
+    });
+  </script>
+</body>
+</html>
